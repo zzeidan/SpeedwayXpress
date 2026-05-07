@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speedway Express — Panneau Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090f;
+  --surface: #0e1118;
+  --card: #141922;
+  --border: #1e2535;
+  --accent: #f97316;
+  --accent2: #38bdf8;
+  --success: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --purple: #a78bfa;
+  --text: #e2e8f0;
+  --muted: #64748b;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ── LOGIN ── */
+#login-screen {
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(249,115,22,.18) 0%,transparent 70%);
+  position:relative;overflow:hidden;
+}
+#login-screen::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 50px,rgba(30,37,53,.25) 50px,rgba(30,37,53,.25) 51px),
+             repeating-linear-gradient(90deg,transparent,transparent 50px,rgba(30,37,53,.25) 50px,rgba(30,37,53,.25) 51px);
+}
+.login-box{
+  background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:2.5rem;width:100%;max-width:420px;position:relative;z-index:1;
+  box-shadow:0 0 80px rgba(249,115,22,.08);
+}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:3px;margin-bottom:0.2rem;}
+.login-logo span{color:var(--accent);}
+.login-sub{font-size:0.8rem;color:var(--muted);margin-bottom:2rem;text-transform:uppercase;letter-spacing:2px;}
+.login-field{margin-bottom:1.2rem;}
+.login-field label{display:block;font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.45rem;}
+.login-field input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.75rem 1rem;border-radius:9px;font-family:'Syne',sans-serif;font-size:.9rem;transition:border-color .2s;}
+.login-field input:focus{outline:none;border-color:var(--accent);}
+.login-hint{font-size:.75rem;color:var(--muted);margin-top:.4rem;}
+.btn-login{width:100%;background:var(--accent);color:#fff;border:none;padding:.85rem;border-radius:9px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all .2s;margin-top:.5rem;}
+.btn-login:hover{background:#ea6c0a;transform:translateY(-1px);}
+.login-err{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:var(--danger);padding:.6rem 1rem;border-radius:7px;font-size:.82rem;margin-bottom:1rem;display:none;}
+
+/* ── ADMIN LAYOUT ── */
+#admin-app{display:none;min-height:100vh;}
+.admin-wrap{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  width:220px;background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;
+  overflow-y:auto;flex-shrink:0;
+}
+.sb-logo{padding:1.2rem 1.2rem .8rem;border-bottom:1px solid var(--border);}
+.sb-logo-text{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:2px;}
+.sb-logo-text span{color:var(--accent);}
+.sb-badge{font-size:.6rem;background:var(--accent);color:#fff;padding:.15rem .5rem;border-radius:4px;font-weight:700;letter-spacing:1px;margin-left:.3rem;}
+.sb-section{padding:.8rem .8rem .3rem;font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;}
+.sb-item{
+  display:flex;align-items:center;gap:.7rem;padding:.6rem 1rem;
+  cursor:pointer;transition:all .2s;border-left:3px solid transparent;
+  font-size:.83rem;font-weight:600;color:var(--muted);text-decoration:none;
+  margin:0 .3rem;border-radius:0 7px 7px 0;
+}
+.sb-item:hover{color:var(--text);background:rgba(255,255,255,.03);}
+.sb-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(249,115,22,.07);}
+.sb-item .icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0;}
+.sb-badge-count{margin-left:auto;background:var(--danger);color:#fff;font-size:.62rem;font-weight:700;padding:.1rem .45rem;border-radius:999px;}
+.sb-bottom{margin-top:auto;padding:.8rem;border-top:1px solid var(--border);}
+.sb-user{display:flex;align-items:center;gap:.7rem;}
+.sb-avatar{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#fff;flex-shrink:0;}
+.sb-user-name{font-size:.82rem;font-weight:700;}
+.sb-user-role{font-size:.7rem;color:var(--muted);}
+.btn-logout{width:100%;margin-top:.6rem;background:transparent;border:1px solid var(--border);color:var(--muted);padding:.45rem;border-radius:7px;font-family:'Syne',sans-serif;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-logout:hover{border-color:var(--danger);color:var(--danger);}
+
+/* MAIN */
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column;}
+.topbar{
+  background:rgba(14,17,24,.97);border-bottom:1px solid var(--border);
+  padding:.8rem 1.5rem;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+}
+.topbar-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:2px;}
+.topbar-right{display:flex;align-items:center;gap:.8rem;}
+.top-btn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:.4rem .9rem;border-radius:7px;font-family:'Syne',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.top-btn:hover{border-color:var(--accent);color:var(--accent);}
+.top-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.top-btn.primary:hover{background:#ea6c0a;}
+.notif-dot-wrap{position:relative;}
+.ndot{position:absolute;top:2px;right:2px;width:7px;height:7px;background:var(--danger);border-radius:50%;}
+
+.content{padding:1.5rem;flex:1;}
+
+/* PANEL */
+.panel{display:none;}
+.panel.active{display:block;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.panel-header{margin-bottom:1.5rem;}
+.panel-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;}
+.panel-sub{color:var(--muted);font-size:.85rem;margin-top:.2rem;}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:1.1rem;}
+.kpi-lbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:.35rem;}
+.kpi-val{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;line-height:1;}
+.o{color:var(--accent);} .b{color:var(--accent2);} .g{color:var(--success);} .p{color:var(--purple);} .w{color:var(--warn);}
+.kpi-delta{font-size:.72rem;margin-top:.25rem;}
+.up{color:var(--success);} .dn{color:var(--danger);}
+
+/* CHART */
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:1.2rem;margin-bottom:1.5rem;}
+.chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem;}
+.chart-title{font-weight:700;font-size:.9rem;}
+.chart-tabs{display:flex;gap:.3rem;}
+.ct{padding:.25rem .7rem;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.ct.active{border-color:var(--accent);color:var(--accent);background:rgba(249,115,22,.08);}
+.bars{display:flex;align-items:flex-end;gap:.4rem;height:90px;}
+.bar{flex:1;border-radius:4px 4px 0 0;min-height:4px;transition:all .5s;cursor:pointer;position:relative;}
+.bar:hover{opacity:.8;}
+.bar-tip{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:.65rem;color:var(--muted);white-space:nowrap;pointer-events:none;}
+.bar-labels{display:flex;gap:.4rem;margin-top:.3rem;}
+.bl{flex:1;text-align:center;font-size:.62rem;color:var(--muted);}
+
+/* TABLE */
+.tbl-card{background:var(--card);border:1px solid var(--border);border-radius:11px;overflow:hidden;margin-bottom:1.5rem;}
+.tbl-head{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.2rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.7rem;}
+.tbl-head-title{font-weight:700;font-size:.88rem;}
+.search-input{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.4rem .8rem;border-radius:7px;font-family:'Syne',sans-serif;font-size:.8rem;width:200px;transition:border-color .2s;}
+.search-input:focus{outline:none;border-color:var(--accent);}
+table{width:100%;border-collapse:collapse;min-width:600px;}
+.tbl-wrap{overflow-x:auto;}
+th{background:var(--surface);padding:.8rem 1rem;text-align:left;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;white-space:nowrap;}
+td{padding:.8rem 1rem;border-top:1px solid var(--border);font-size:.83rem;vertical-align:middle;}
+tr:hover td{background:rgba(255,255,255,.01);}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);}
+.badge{font-size:.65rem;font-weight:700;padding:.2rem .55rem;border-radius:4px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+.b-air{background:rgba(56,189,248,.14);color:var(--accent2);}
+.b-sea{background:rgba(52,211,153,.14);color:var(--success);}
+.b-road{background:rgba(167,139,250,.14);color:var(--purple);}
+.b-ok{background:rgba(52,211,153,.14);color:var(--success);}
+.b-pend{background:rgba(249,115,22,.14);color:var(--accent);}
+.b-rev{background:rgba(251,191,36,.14);color:var(--warn);}
+.b-rej{background:rgba(248,113,113,.14);color:var(--danger);}
+.b-active{background:rgba(52,211,153,.14);color:var(--success);}
+.b-suspend{background:rgba(248,113,113,.14);color:var(--danger);}
+.action-btns{display:flex;gap:.4rem;flex-wrap:wrap;}
+.abtn{padding:.28rem .65rem;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.abtn:hover{color:var(--text);border-color:var(--text);}
+.abtn.ok:hover{border-color:var(--success);color:var(--success);}
+.abtn.del:hover{border-color:var(--danger);color:var(--danger);}
+.abtn.warn:hover{border-color:var(--warn);color:var(--warn);}
+
+/* STATUS dot */
+.sdot{display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:600;}
+.sd{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.2rem;border-top:1px solid var(--border);}
+.page-info{font-size:.78rem;color:var(--muted);}
+.page-btns{display:flex;gap:.3rem;}
+.pb{padding:.3rem .7rem;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.pb.active{border-color:var(--accent);color:var(--accent);background:rgba(249,115,22,.08);}
+.pb:hover{border-color:var(--text);color:var(--text);}
+
+/* ADS */
+.ads-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.ad-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:1.2rem;transition:all .2s;}
+.ad-card:hover{border-color:var(--accent);}
+.ad-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem;}
+.ad-name{font-weight:700;font-size:.9rem;}
+.ad-type{font-size:.68rem;color:var(--muted);}
+.ad-stat{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.8rem;}
+.ad-s{background:var(--surface);border-radius:7px;padding:.5rem .7rem;}
+.ad-s-lbl{font-size:.65rem;color:var(--muted);}
+.ad-s-val{font-weight:700;font-size:.88rem;margin-top:.1rem;}
+.progress-bar{background:var(--surface);border-radius:4px;height:5px;margin:.5rem 0;}
+.progress-fill{height:100%;border-radius:4px;background:var(--accent);}
+
+/* REPORTS */
+.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.rep-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:1.2rem;cursor:pointer;transition:all .2s;}
+.rep-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.rep-icon{font-size:2rem;margin-bottom:.7rem;}
+.rep-name{font-weight:700;margin-bottom:.3rem;}
+.rep-desc{font-size:.8rem;color:var(--muted);margin-bottom:.8rem;}
+.rep-meta{font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;}
+
+/* COMMISSION */
+.comm-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+.comm-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:1.2rem;}
+.comm-lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:.4rem;}
+.comm-val{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;}
+.comm-input-row{display:flex;gap:.5rem;align-items:center;margin-top:.6rem;}
+.comm-input{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.4rem .7rem;border-radius:6px;font-family:'Syne',sans-serif;font-size:.85rem;width:80px;transition:border-color .2s;}
+.comm-input:focus{outline:none;border-color:var(--accent);}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--card);border:1px solid var(--success);color:var(--text);padding:.9rem 1.4rem;border-radius:10px;font-weight:600;font-size:.85rem;z-index:9999;transform:translateY(80px);opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:340px;}
+.toast.show{transform:translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">SPEED<span>WAY</span> <span style="color:var(--muted);font-size:.9rem">ADMIN</span></div>
+    <div class="login-sub">Panneau d'administration sécurisé</div>
+    <div class="login-err" id="login-err">❌ Identifiants incorrects. Réessayez.</div>
+    <div class="login-field">
+      <label>Identifiant administrateur</label>
+      <input type="text" id="l-user" placeholder="admin" value="admin">
+      <div class="login-hint">Compte démo : admin / admin123</div>
+    </div>
+    <div class="login-field">
+      <label>Mot de passe</label>
+      <input type="password" id="l-pass" placeholder="••••••••" value="admin123" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" onclick="doLogin()">🔐 Accéder au panneau admin</button>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN APP ══════════ -->
+<div id="admin-app">
+  <div class="admin-wrap">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-logo">
+        <div class="sb-logo-text">SPEED<span>WAY</span><span class="sb-badge">ADMIN</span></div>
+        <div style="font-size:.68rem;color:var(--muted);margin-top:.2rem">v3.0 · All-Forward Network</div>
+      </div>
+
+      <div class="sb-section">Principal</div>
+      <div class="sb-item active" onclick="showPanel('overview',this)"><span class="icon">📊</span>Vue d'ensemble</div>
+      <div class="sb-item" onclick="showPanel('transactions',this)"><span class="icon">💸</span>Transactions<span class="sb-badge-count">3</span></div>
+
+      <div class="sb-section">Gestion</div>
+      <div class="sb-item" onclick="showPanel('carriers',this)"><span class="icon">🚚</span>Transporteurs<span class="sb-badge-count">5</span></div>
+      <div class="sb-item" onclick="showPanel('clients',this)"><span class="icon">👥</span>Clients</div>
+      <div class="sb-item" onclick="showPanel('orders',this)"><span class="icon">📦</span>Commandes</div>
+
+      <div class="sb-section">Monétisation</div>
+      <div class="sb-item" onclick="showPanel('commissions',this)"><span class="icon">💰</span>Commissions</div>
+      <div class="sb-item" onclick="showPanel('ads',this)"><span class="icon">📢</span>Annonces pub</div>
+      <div class="sb-item" onclick="showPanel('allforward',this)"><span class="icon">🔗</span>API All-Forward</div>
+
+      <div class="sb-section">Analytique</div>
+      <div class="sb-item" onclick="showPanel('reports',this)"><span class="icon">📈</span>Rapports</div>
+      <div class="sb-item" onclick="showPanel('settings',this)"><span class="icon">⚙️</span>Paramètres</div>
+
+      <div class="sb-bottom">
+        <div class="sb-user">
+          <div class="sb-avatar">A</div>
+          <div>
+            <div class="sb-user-name">Super Admin</div>
+            <div class="sb-user-role">Administrateur</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="doLogout()">🚪 Déconnexion</button>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="topbar">
+        <div class="topbar-title" id="topbar-title">VUE D'ENSEMBLE</div>
+        <div class="topbar-right">
+          <button class="top-btn notif-dot-wrap" onclick="toast('🔔 2 transporteurs en attente de validation')">🔔<span class="ndot"></span></button>
+          <button class="top-btn" onclick="toast('📊 Rapport exporté en PDF !')">📊 Exporter</button>
+          <button class="top-btn primary" onclick="showPanel('carriers',null)">+ Ajouter transporteur</button>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- ── OVERVIEW ── -->
+        <div id="panel-overview" class="panel active">
+          <div class="panel-header">
+            <div class="panel-title">VUE D'ENSEMBLE</div>
+            <div class="panel-sub">Données en temps réel · Dernière mise à jour : il y a 2 min</div>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi"><div class="kpi-lbl">Revenus du mois</div><div class="kpi-val o">4.7M XOF</div><div class="kpi-delta up">↑ +18% vs avril</div></div>
+            <div class="kpi"><div class="kpi-lbl">Commissions</div><div class="kpi-val g">847K XOF</div><div class="kpi-delta up">↑ +12%</div></div>
+            <div class="kpi"><div class="kpi-lbl">Transporteurs actifs</div><div class="kpi-val b">42</div><div class="kpi-delta up">↑ +5 ce mois</div></div>
+            <div class="kpi"><div class="kpi-lbl">Clients enregistrés</div><div class="kpi-val p">318</div><div class="kpi-delta up">↑ +24</div></div>
+            <div class="kpi"><div class="kpi-lbl">Expéditions actives</div><div class="kpi-val w">67</div><div class="kpi-delta" style="color:var(--muted)">3 continents</div></div>
+            <div class="kpi"><div class="kpi-lbl">En attente validation</div><div class="kpi-val" style="color:var(--danger)">5</div><div class="kpi-delta dn">⚠ Action requise</div></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <div class="chart-title">📈 Revenus — 7 derniers jours</div>
+              <div class="chart-tabs">
+                <button class="ct active" onclick="setCT(this)">7j</button>
+                <button class="ct" onclick="setCT(this)">30j</button>
+                <button class="ct" onclick="setCT(this)">90j</button>
+              </div>
+            </div>
+            <div class="bars" id="main-bars">
+              <div class="bar" style="height:45%;background:rgba(249,115,22,.5)"><div class="bar-tip">580K</div></div>
+              <div class="bar" style="height:60%;background:rgba(249,115,22,.6)"><div class="bar-tip">720K</div></div>
+              <div class="bar" style="height:38%;background:rgba(249,115,22,.45)"><div class="bar-tip">490K</div></div>
+              <div class="bar" style="height:82%;background:rgba(249,115,22,.7)"><div class="bar-tip">940K</div></div>
+              <div class="bar" style="height:70%;background:rgba(249,115,22,.65)"><div class="bar-tip">820K</div></div>
+              <div class="bar" style="height:95%;background:var(--accent)"><div class="bar-tip">1.1M</div></div>
+              <div class="bar" style="height:76%;background:rgba(249,115,22,.7)"><div class="bar-tip">880K</div></div>
+            </div>
+            <div class="bar-labels">
+              <div class="bl">Lun</div><div class="bl">Mar</div><div class="bl">Mer</div>
+              <div class="bl">Jeu</div><div class="bl">Ven</div><div class="bl">Sam</div><div class="bl">Dim</div>
+            </div>
+          </div>
+
+          <!-- RECENT ACTIVITY -->
+          <div class="tbl-card">
+            <div class="tbl-head"><div class="tbl-head-title">⚡ Activité récente</div></div>
+            <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Heure</th><th>Événement</th><th>Utilisateur</th><th>Montant</th><th>Statut</th></tr></thead>
+              <tbody>
+                <tr><td style="color:var(--muted);font-size:.75rem">14:32</td><td>Nouvelle expédition confirmée</td><td>Alpha Logistics</td><td class="o" style="font-weight:700">+520K XOF</td><td><span class="badge b-ok">✓ OK</span></td></tr>
+                <tr><td style="color:var(--muted);font-size:.75rem">13:58</td><td>Inscription transporteur</td><td>Trans Sahara SAS</td><td>—</td><td><span class="badge b-pend">En attente</span></td></tr>
+                <tr><td style="color:var(--muted);font-size:.75rem">13:21</td><td>Commission prélevée</td><td>Système auto</td><td class="g" style="font-weight:700">+26K XOF</td><td><span class="badge b-ok">✓ OK</span></td></tr>
+                <tr><td style="color:var(--muted);font-size:.75rem">12:47</td><td>Annonce pub renouvelée</td><td>Assur Transit</td><td class="o" style="font-weight:700">+75K XOF</td><td><span class="badge b-ok">✓ OK</span></td></tr>
+                <tr><td style="color:var(--muted);font-size:.75rem">11:30</td><td>Rapport mensuel généré</td><td>Admin</td><td>—</td><td><span class="badge b-ok">✓ OK</span></td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── TRANSACTIONS ── -->
+        <div id="panel-transactions" class="panel">
+          <div class="panel-header">
+            <div class="panel-title">TRANSACTIONS</div>
+            <div class="panel-sub">Toutes les transactions de la plateforme</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi"><div class="kpi-lbl">Total ce mois</div><div class="kpi-val o">4.7M XOF</div><div class="kpi-delta up">↑ +18%</div></div>
+            <div class="kpi"><div class="kpi-lbl">Commissions perçues</div><div class="kpi-val g">847K XOF</div></div>
+            <div class="kpi"><div class="kpi-lbl">En attente</div><div class="kpi-val w">3</div><div class="kpi-delta dn">À traiter</div></div>
+            <div class="kpi"><div class="kpi-lbl">Remboursements</div><div class="kpi-val" style="color:var(--danger)">1</div></div>
+          </div>
+          <div class="tbl-card">
+            <div class="tbl-head">
+              <div class="tbl-head-title">💸 Historique transactions</div>
+              <input class="search-input" placeholder="Rechercher..." oninput="filterTable(this,'txn-tbody')">
+            </div>
+            <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Date</th><th>Expéditeur</th><th>Transporteur</th><th>Montant brut</th><th>Commission</th><th>Net transporteur</th><th>Statut</th></tr></thead>
+              <tbody id="txn-tbody">
+                <tr><td><span class="mono">TXN-001</span></td><td>07/05/26</td><td>Diallo Import</td><td>Air France Cargo</td><td>520K XOF</td><td class="g">26K</td><td>494K</td><td><span class="badge b-ok">Complété</span></td></tr>
+                <tr><td><span class="mono">TXN-002</span></td><td>06/05/26</td><td>Sow Textiles</td><td>MSC Lines</td><td>180K XOF</td><td class="g">9K</td><td>171K</td><td><span class="badge b-ok">Complété</span></td></tr>
+                <tr><td><span class="mono">TXN-003</span></td><td>05/05/26</td><td>Kane Trading</td><td>Trans Sahel</td><td>55K XOF</td><td class="g">2.75K</td><td>52.25K</td><td><span class="badge b-pend">En attente</span></td></tr>
+                <tr><td><span class="mono">TXN-004</span></td><td>04/05/26</td><td>Ndiaye Corp</td><td>DHL Forwarding</td><td>940K XOF</td><td class="g">47K</td><td>893K</td><td><span class="badge b-ok">Complété</span></td></tr>
+                <tr><td><span class="mono">TXN-005</span></td><td>03/05/26</td><td>Ba & Frères</td><td>Maersk WA</td><td>95K XOF</td><td class="g">4.75K</td><td>90.25K</td><td><span class="badge b-rev">Remboursé</span></td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div class="pagination">
+              <div class="page-info">5 sur 142 transactions</div>
+              <div class="page-btns">
+                <button class="pb">←</button>
+                <button class="pb active">1</button>
+                <button class="pb">2</button>
+                <button class="pb">3</button>
+                <button class="pb">→</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── CARRIERS ── -->
+        <div id="panel-carriers" class="panel">
+          <div class="panel-header">
+            <div class="panel-title">TRANSPORTEURS</div>
+            <div class="panel-sub">Gestion et validation des partenaires transporteurs</div>
+          </div>
+          <div class="tbl-card">
+            <div class="tbl-head">
+              <div class="tbl-head-title">🚚 Liste des transporteurs</div>
+              <input class="search-input" placeholder="Rechercher..." oninput="filterTable(this,'carr-tbody')">
+            </div>
+            <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Société</th><th>Pays</th><th>Modes</th><th>Plan</th><th>Volume/mois</th><th>Note</th><th>Statut</th><th>Actions</th></tr></thead>
+              <tbody id="carr-tbody">
+                <tr>
+                  <td><strong>Air France Cargo</strong><br><span style="font-size:.72rem;color:var(--muted)">contact@afcargo.fr</span></td>
+                  <td>France</td>
+                  <td><span class="badge b-air">AIR</span></td>
+                  <td><span style="color:var(--purple);font-weight:700">Premium</span></td>
+                  <td>240T</td>
+                  <td>⭐ 4.8</td>
+                  <td><span class="sdot g"><span class="sd"></span>Actif</span></td>
+                  <td><div class="action-btns"><button class="abtn" onclick="toast('📋 Fiche Air France Cargo affichée')">Voir</button><button class="abtn warn" onclick="toast('⚠️ Compte suspendu temporairement')">Suspendre</button></div></td>
+                </tr>
+                <tr>
+                  <td><strong>MSC Lines WA</strong><br><span style="font-size:.72rem;color:var(--muted)">ops@msc-wa.com</span></td>
+                  <td>Monaco</td>
+                  <td><span class="badge b-sea">SEA</span></td>
+                  <td><span style="color:var(--accent);font-weight:700">Pro</span></td>
+                  <td>850T</td>
+                  <td>⭐ 4.7</td>
+                  <td><span class="sdot g"><span class="sd"></span>Actif</span></td>
+                  <td><div class="action-btns"><button class="abtn" onclick="toast('📋 Fiche MSC Lines affichée')">Voir</button><button class="abtn warn" onclick="toast('⚠️ Compte suspendu')">Suspendre</button></div></td>
+                </tr>
+                <tr>
+                  <td><strong>Trans Sahara SAS</strong><br><span style="font-size:.72rem;color:var(--muted)">info@transahara.sn</span></td>
+                  <td>Sénégal</td>
+                  <td><span class="badge b-road">ROAD</span></td>
+                  <td><span style="color:var(--muted);font-weight:700">Basic</span></td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td><span class="sdot w"><span class="sd"></span>En attente</span></td>
+                  <td><div class="action-btns"><button class="abtn ok" onclick="approveCarrier(this,'Trans Sahara SAS')">✓ Valider</button><button class="abtn del" onclick="toast('❌ Demande rejetée')">✗ Rejeter</button></div></td>
+                </tr>
+                <tr>
+                  <td><strong>Maersk West Africa</strong><br><span style="font-size:.72rem;color:var(--muted)">wa@maersk.com</span></td>
+                  <td>Danemark</td>
+                  <td><span class="badge b-sea">SEA</span></td>
+                  <td><span style="color:var(--accent);font-weight:700">Pro</span></td>
+                  <td>620T</td>
+                  <td>⭐ 4.5</td>
+                  <td><span class="sdot g"><span class="sd"></span>Actif</span></td>
+                  <td><div class="action-btns"><button class="abtn" onclick="toast('📋 Fiche Maersk affichée')">Voir</button><button class="abtn warn">Suspendre</button></div></td>
+                </tr>
+                <tr>
+                  <td><strong>Logis Express CI</strong><br><span style="font-size:.72rem;color:var(--muted)">contact@logisci.ci</span></td>
+                  <td>Côte d'Ivoire</td>
+                  <td><span class="badge b-road">ROAD</span><span class="badge b-sea" style="margin-left:3px">SEA</span></td>
+                  <td><span style="color:var(--muted);font-weight:700">Basic</span></td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td><span class="sdot w"><span class="sd"></span>En attente</span></td>
+                  <td><div class="action-btns"><button class="abtn ok" onclick="approveCarrier(this,'Logis Express CI')">✓ Valider</button><button class="abtn del" onclick="toast('❌ Demande rejetée')">✗ Rejeter</button></div></td>
+                </tr>
+              </tbody>
+            </table>
+            </div>
+            <div class="pagination">
+              <div class="page-info">5 sur 42 transporteurs (5 en attente)</div>
+              <div class="page-btns">
+                <button class="pb active">1</button><button class="pb">2</button><button class="pb">3</button><button class="pb">→</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── CLIENTS ── -->
+        <div id="panel-clients" class="panel">
+          <div class="panel-header">
+            <div class="panel-title">CLIENTS</div>
+            <div class="panel-sub">Gestion des expéditeurs et clients de la plateforme</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi"><div class="kpi-lbl">Total clients</div><div class="kpi-val b">318</div><div class="kpi-delta up">↑ +24 ce mois</div></div>
+            <div class="kpi"><div class="kpi-lbl">Actifs ce mois</div><div class="kpi-val g">142</div></div>
+            <div class="kpi"><div class="kpi-lbl">Nouveaux (7j)</div><div class="kpi-val o">18</div></div>
+            <div class="kpi"><div class="kpi-lbl">CA moyen/client</div><div class="kpi-val p">14.8K XOF</div></div>
+          </div>
+          <div class="tbl-card">
+            <div class="tbl-head">
+              <div class="tbl-head-title">👥 Liste des clients</div>
+              <input class="search-input" placeholder="Rechercher..." oninput="filterTable(this,'cli-tbody')">
+            </div>
+            <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Client</th><th>Pays</th><th>Expéditions</th><th>CA total</th><th>Dernier envoi</th><th>Statut</th><th>Actions</th></tr></thead>
+              <tbody id="cli-tbody">
+                <tr><td><strong>Diallo Import SARL</strong><br><span style="font-size:.72rem;color:var(--muted)">a.diallo@import.sn</span></td><td>🇸🇳 Sénégal</td><td>24</td><td class="o">1.2M XOF</td><td>07/05/26</td><td><span class="badge b-active">Actif</span></td><td><div class="action-btns"><button class="abtn" onclick="toast('👤 Profil Diallo Import')">Voir</button></div></td></tr>
+                <tr><td><strong>Sow Textiles</strong><br><span style="font-size:.72rem;color:var(--muted)">sow@textiles.sn</span></td><td>🇸🇳 Sénégal</td><td>11</td><td class="o">620K XOF</td><td>06/05/26</td><td><span class="badge b-active">Actif</span></td><td><div class="action-btns"><button class="abtn" onclick="toast('👤 Profil Sow Textiles')">Voir</button></div></td></tr>
+                <tr><td><strong>Ndiaye Corp</strong><br><span style="font-size:.72rem;color:var(--muted)">ndiaye@corp.ci</span></td><td>🇨🇮 Côte d'Ivoire</td><td>38</td><td class="o">2.1M XOF</td><td>04/05/26</td><td><span class="badge b-active">Actif</span></td><td><div class="action-btns"><button class="abtn" onclick="toast('👤 Profil Ndiaye Corp')">Voir</button></div></td></tr>
+                <tr><td><strong>Ba & Frères</strong><br><span style="font-size:.72rem;color:var(--muted)">ba@freres.ml</span></td><td>🇲🇱 Mali</td><td>7</td><td class="o">310K XOF</td><td>03/05/26</td><td><span class="badge b-suspend">Suspendu</span></td><td><div class="action-btns"><button class="abtn ok" onclick="toast('✅ Compte réactivé')">Réactiver</button></div></td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div class="pagination">
+              <div class="page-info">4 sur 318 clients</div>
+              <div class="page-btns"><button class="pb active">1</button><button class="pb">2</button><button class="pb">→</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ORDERS ── -->
+        <div id="panel-orders" class="panel">
+          <div class="panel-header">
+            <div class="panel-title">COMMANDES</div>
+            <div class="panel-sub">Suivi global de toutes les expéditions</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi"><div class="kpi-lbl">Total actives</div><div class="kpi-val o">67</div></div>
+            <div class="kpi"><div class="kpi-lbl">En transit</div><div class="kpi-val b">41</div></div>
+            <div class="kpi"><div class="kpi-lbl">Livrées ce mois</div><div class="kpi-val g">142</div></div>
+            <div class="kpi"><div class="kpi-lbl">Incidents</div><div class="kpi-val" style="color:var(--danger)">3</div></div>
+          </div>
+          <div class="tbl-card">
+            <div class="tbl-head">
+              <div class="tbl-head-title">📦 Toutes les commandes</div>
+              <input class="search-input" placeholder="Rechercher..." oninput="filterTable(this,'ord-tbody')">
+            </div>
+            <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Trajet</th><th>Mode</th><th>Client</th><th>Transporteur</th><th>Valeur</th><th>Statut</th><th>ETA</th></tr></thead>
+              <tbody id="ord-tbody">
+                <tr><td><span class="mono">SPX-001</span></td><td>Dakar → Paris</td><td><span class="badge b-air">AIR</span></td><td>Diallo Import</td><td>Air France</td><td class="o">520K XOF</td><td><span class="badge b-pend">Transit</span></td><td>09/05</td></tr>
+                <tr><td><span class="mono">SPX-002</span></td><td>Abidjan → Shanghai</td><td><span class="badge b-sea">SEA</span></td><td>Ndiaye Corp</td><td>MSC Lines</td><td class="o">940K XOF</td><td><span class="badge b-pend">Transit</span></td><td>28/05</td></tr>
+                <tr><td><span class="mono">SPX-003</span></td><td>Lagos → Dakar</td><td><span class="badge b-road">ROAD</span></td><td>Kane Trading</td><td>Trans Sahel</td><td class="o">55K XOF</td><td><span class="badge b-ok">Livré</span></td><td>02/05</td></tr>
+                <tr><td><span class="mono">SPX-004</span></td><td>Dakar → Dubai</td><td><span class="badge b-air">AIR</span></td><td>Sow Textiles</td><td>Ethiopian</td><td class="o">310K XOF</td><td><span class="badge b-rej">Retard</span></td><td>11/05</td></tr>
+                <tr><td><span class="mono">SPX-005</span></td><td>Casablanca → Dakar</td><td><span class="badge b-sea">SEA</span></td><td>Ba & Frères</td><td>Maersk WA</td><td class="o">95K XOF</td><td><span class="badge b-rev">Remboursé</span></td><td>—</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div class="pagination">
+              <div class="page-info">5 sur 209 commandes</div>
+              <div class="page-btns"><button class="pb active">1</button><button class="pb">2</button><button class="pb">→</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── COMMISSIONS ── -->
+        <div id="panel-commissions" class="panel">
+          <div class="panel-header">
+            <div class="panel-title">COMMISSIONS</div>
+            <div class="panel-sub">Configuration et suivi des taux de commission</div>
+          </div>
+          <div class="comm-row">
+            <div class="comm-card">
+              <div class="comm-lbl">Plan Basic</div>
+              <div class="comm-val o">5%</div>
+              <div style="font-size:.78rem;color:var(--muted);margin-top:.3rem">par transaction</div>
+              <div class="comm-input-row">
+                <input class="comm-input" type="number" value="5" min="1" max="20">
+                <button class="abtn ok" onclick="toast('✅ Taux Basic mis à jour')">Mettre à jour</button>
+              </div>
+            </div>
+            <div class="comm-card">
+              <div class="comm-lbl">Plan Pro</div>
+              <div class="comm-val g">3%</div>
+              <div style="font-size:.78rem;color:var(--muted);margin-top:.3rem">par transaction</div>
+              <div class="comm-input-row">
+                <input class="comm-input" type="number" value="3" min="1" max="20">
+                <button class="abtn ok" onclick="toast('✅ Taux Pro mis à jour')">Mettre à jour</button>
+              </div>
+            </div>
+            <div class="comm-card">
+              <div class="comm-lbl">Plan Premium</div>
+              <div class="comm-val b">1.5%</div>
+              <div style="font-size:.78rem;color:var(--muted);margin-top:.3rem">par transaction</div>
+              <div class="comm-input-row">
+                <input class="comm-input" type="number" value="1.5" min="0.5" max="10" step="0.5">
+                <button class="abtn ok" onclick="toast('✅ Taux Premium mis à jour')">Mettre à jour</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-head"><div class="chart-title">💰 Commissions perçues — 7 jours</div></div>
+            <div class="bars">
+              <div class="bar" style="height:40%;background:rgba(52,211,153,.5)"><div class="bar-tip">29K</div></div>
+              <div class="bar" style="height:55%;background:rgba(52,211,153,.6)"><div class="bar-tip">36K</div></div>
+              <div class="bar" style="height:30%;background:rgba(52,211,153,.45)"><div class="bar-tip">24.5K</div></div>
+              <div class="bar" style="height:85%;background:rgba(52,211,153,.7)"><div class="bar-tip">47K</div></div>
+              <div class="bar" style="height:70%;background:rgba(52,211,153,.65)"><div class="bar-tip">41K</div></div>
+              <div class="bar" style="height:100%;background:var(--success)"><div class="bar-tip">55K</div></div>
+              <div class="bar" style="height:78%;background:rgba(52,211,153,.7)"><div class="bar-tip">44K</div></div>
+            </div>
+            <div class="bar-labels"><div class="bl">Lun</div><div class="bl">Mar</div><div class="bl">Mer</div><div class="bl">Jeu</div><div class="bl">Ven</div><div class="bl">Sam</div><div class="bl">Dim</div></div>
+          </div>
+        </div>
+
+        <!-- ── ADS ── -->
+        <div id="panel-ads" class="panel">
+          <div class="panel-header">
+            <div class="panel-title">ANNONCES PUBLICITAIRES</div>
+            <div class="panel-sub">Gestion des espaces publicitaires ciblés</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi"><div class="kpi-lbl">Revenus pub ce mois</div><div class="kpi-val o">312K XOF</div></div>
+            <div class="kpi"><div class="kpi-lbl">Annonces actives</div><div class="kpi-val g">8</div></div>
+            <div class="kpi"><div class="kpi-lbl">Impressions totales</div><div class="kpi-val b">148K</div></div>
+            <div class="kpi"><div class="kpi-lbl">Taux de clic moyen</div><div class="kpi-val p">3.4%</div></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-bottom:1rem;">
+            <button class="top-btn primary" onclick="toast('📢 Formulaire nouvelle annonce ouvert')">+ Nouvelle annonce</button>
+          </div>
+          <div class="ads-grid">
+            <div class="ad-card">
+              <div class="ad-head"><div><div class="ad-name">🏦 BIAO-CI Trade Finance</div><div class="ad-type">Bannière · Secteur : Finance</div></div><span class="badge b-ok">Actif</span></div>
+              <div class="ad-stat">
+                <div class="ad-s"><div class="ad-s-lbl">Impressions</div><div class="ad-s-val">42K</div></div>
+                <div class="ad-s"><div class="ad-s-lbl">Clics</div><div class="ad-s-val">1 240</div></div>
+                <div class="ad-s"><div class="ad-s-lbl">CTR</div><div class="ad-s-val g">2.9%</div></div>
+                <div class="ad-s"><div class="ad-s-lbl">Revenus</div><div class="ad-s-val o">85K XOF</div></div>
+              </div>
+              <div style="font-size:.72rem;color:var(--muted);margin-bottom:.3rem">Durée restante : 18 jours</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>
+              <div class="action-btns" style="margin-top:.5rem">
+                <button class="abtn" onclick="toast('📢 Stats BIAO-CI')">Stats</button>
+                <button class="abtn warn" onclick="toast('⏸ Annonce BIAO-CI suspendue')">Suspendre</button>
+              </div>
+            </div>
+            <div class="ad-card">
+              <div class="ad-head"><div><div class="ad-name">🛡️ Assur Transit Pro</div><div class="ad-type">Sidebar · Secteur : Assurance</div></div><span class="badge b-ok">Actif</span></div>
+              <div class="ad-stat">
+                <div class="ad-s"><div class="ad-s-lbl">Impressions</div><div class="ad-s-val">38K</div></div>
+                <div class="ad-s"><div class="ad-s-lbl">Clics</div><div class="ad-s-val">1 820</div></div>
+                <div class="ad-s"><div class="ad-s-lbl">CTR</div><div class="ad-s-val g">4.8%</div></div>
+                <div class="ad-s"><div class="ad-s-lbl">Revenus</div><div class="ad-s-val o">75K XOF</div></div>
+              </div>
+              <div style="font-size:.72rem;color:var(--muted);margin-bottom:.3rem">Durée restante : 5 jours</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:83%;background:var(--warn)"></div></div>
+              <div class="action-btns" style="margin-top:.5rem">
+                <button class="abtn ok" onclick="toast('♻️ Annonce renouvelée +30j')">Renouveler</button>
+                <button class="abtn del" onclick="toast('🗑 Annonce supprimée')">Supprimer</button>
+              </div>
+            </div>
+            <div class="ad-card">
+              <div class="ad-head"><div><div class="ad-name">📦 PackPro Emballage</div><div class="ad-type">Pop-up · Secteur : Emballage</div></div><span class="badge b-pend">En révision</span></div>
+              <div class="ad-stat">
+                <div class="ad-s"><div class="ad-s-lbl">Impressions</div><div class="ad-s-val">—</div></div>
+                <div class="ad-s"><div class="ad-s-lbl">Clics</div><div class="ad-s-val">—</div></div>
+                <div class="ad-s"><div class="ad-s-lbl">CTR</div><div class="ad-s-val">—</div></div>
+                <div class="ad-s"><div class="ad-s-lbl">Budget</div><div class="ad-s-val o">50K XOF</div></div>
+              </div>
+              <div class="action-btns" style="margin-top:.8rem">
+                <button class="abtn ok" onclick="toast('✅ Annonce PackPro approuvée et publiée')">✓ Approuver</button>
+                <button class="abtn del" onclick="toast('❌ Annonce rejetée')">✗ Rejeter</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ALL-FORWARD API ── -->
+        <div id="panel-allforward" class="panel">
+          <div class="panel-header">
+            <div class="panel-title">API ALL-FORWARD</div>
+            <div class="panel-sub">Interconnexion directe avec le réseau mondial All-Forward.com</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi"><div class="kpi-lbl">Statut connexion</div><div class="kpi-val g">🟢 EN LIGNE</div></div>
+            <div class="kpi"><div class="kpi-lbl">Transporteurs synchronisés</div><div class="kpi-val b">6 248</div></div>
+            <div class="kpi"><div class="kpi-lbl">Requêtes API ce mois</div><div class="kpi-val o">14 820</div></div>
+            <div class="kpi"><div class="kpi-lbl">Latence moyenne</div><div class="kpi-val g">142ms</div></div>
+          </div>
+          <div class="tbl-card" style="margin-bottom:1.5rem;">
+            <div class="tbl-head"><div class="tbl-head-title">⚙️ Configuration API</div></div>
+            <div style="padding:1.2rem;display:grid;gap:.8rem;">
+              <div class="form-row" style="display:grid;grid-template-columns:200px 1fr;gap:.8rem;align-items:center;">
+                <label style="font-size:.78rem;font-weight:700;color:var(--muted)">Clé API All-Forward</label>
+                <input style="background:var(--surface);border:1px solid var(--border);color:var(--accent);padding:.6rem 1rem;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.8rem;width:100%;" value="AF-LIVE-••••••••••••••••••••••" readonly>
+              </div>
+              <div class="form-row" style="display:grid;grid-template-columns:200px 1fr;gap:.8rem;align-items:center;">
+                <label style="font-size:.78rem;font-weight:700;color:var(--muted)">URL Endpoint</label>
+                <input style="background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:.6rem 1rem;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.8rem;width:100%;" value="https://api.all-forward.com/v2/forwarders" readonly>
+              </div>
+              <div class="form-row" style="display:grid;grid-template-columns:200px 1fr;gap:.8rem;align-items:center;">
+                <label style="font-size:.78rem;font-weight:700;color:var(--muted)">Sync automatique</label>
+                <div style="display:flex;gap:1rem;align-items:center;">
+                  <span style="font-size:.85rem;">Toutes les <strong style="color:var(--accent)">6h</strong></span>
+                  <button class="abtn ok" onclick="toast('🔄 Synchronisation All-Forward lancée... 6 248 transporteurs récupérés !')">🔄 Sync maintenant</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-head"><div class="chart-title">📡 Requêtes API — 7 jours</div></div>
+            <div class="bars">
+              <div class="bar" style="height:50%;background:rgba(56,189,248,.5)"><div class="bar-tip">1.8K</div></div>
+              <div class="bar" style="height:65%;background:rgba(56,189,248,.6)"><div class="bar-tip">2.3K</div></div>
+              <div class="bar" style="height:42%;background:rgba(56,189,248,.45)"><div class="bar-tip">1.5K</div></div>
+              <div class="bar" style="height:88%;background:rgba(56,189,248,.75)"><div class="bar-tip">3.1K</div></div>
+              <div class="bar" style="height:72%;background:rgba(56,189,248,.65)"><div class="bar-tip">2.6K</div></div>
+              <div class="bar" style="height:100%;background:var(--accent2)"><div class="bar-tip">3.5K</div></div>
+              <div class="bar" style="height:80%;background:rgba(56,189,248,.7)"><div class="bar-tip">2.8K</div></div>
+            </div>
+            <div class="bar-labels"><div class="bl">Lun</div><div class="bl">Mar</div><div class="bl">Mer</div><div class="bl">Jeu</div><div class="bl">Ven</div><div class="bl">Sam</div><div class="bl">Dim</div></div>
+          </div>
+        </div>
+
+        <!-- ── REPORTS ── -->
+        <div id="panel-reports" class="panel">
+          <div class="panel-header">
+            <div class="panel-title">RAPPORTS</div>
+            <div class="panel-sub">Générez et exportez vos rapports analytiques</div>
+          </div>
+          <div class="report-grid">
+            <div class="rep-card" onclick="toast('📊 Rapport Revenus mensuel généré et téléchargé !')">
+              <div class="rep-icon">💰</div>
+              <div class="rep-name">Rapport Revenus</div>
+              <div class="rep-desc">Commissions, transactions, abonnements. Bilan financier complet.</div>
+              <div class="rep-meta"><span>PDF / Excel</span><span>Générer →</span></div>
+            </div>
+            <div class="rep-card" onclick="toast('🚚 Rapport Transporteurs généré !')">
+              <div class="rep-icon">🚚</div>
+              <div class="rep-name">Rapport Transporteurs</div>
+              <div class="rep-desc">Performance, volumes, notes, zones couvertes par transporteur.</div>
+              <div class="rep-meta"><span>PDF / Excel</span><span>Générer →</span></div>
+            </div>
+            <div class="rep-card" onclick="toast('📦 Rapport Expéditions généré !')">
+              <div class="rep-icon">📦</div>
+              <div class="rep-name">Rapport Expéditions</div>
+              <div class="rep-desc">Statuts, délais moyens, incidents, taux de livraison.</div>
+              <div class="rep-meta"><span>PDF / Excel</span><span>Générer →</span></div>
+            </div>
+            <div class="rep-card" onclick="toast('👥 Rapport Clients généré !')">
+              <div class="rep-icon">👥</div>
+              <div class="rep-name">Rapport Clients</div>
+              <div class="rep-desc">Acquisition, rétention, CA par client, segments géographiques.</div>
+              <div class="rep-meta"><span>PDF / Excel</span><span>Générer →</span></div>
+            </div>
+            <div class="rep-card" onclick="toast('📢 Rapport Pub généré !')">
+              <div class="rep-icon">📢</div>
+              <div class="rep-name">Rapport Publicité</div>
+              <div class="rep-desc">Impressions, CTR, revenus pub, performance par annonceur.</div>
+              <div class="rep-meta"><span>PDF / Excel</span><span>Générer →</span></div>
+            </div>
+            <div class="rep-card" onclick="toast('🔗 Rapport API All-Forward généré !')">
+              <div class="rep-icon">🔗</div>
+              <div class="rep-name">Rapport API All-Forward</div>
+              <div class="rep-desc">Requêtes, latences, transporteurs synchronisés, uptime.</div>
+              <div class="rep-meta"><span>PDF / JSON</span><span>Générer →</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SETTINGS ── -->
+        <div id="panel-settings" class="panel">
+          <div class="panel-header">
+            <div class="panel-title">PARAMÈTRES</div>
+            <div class="panel-sub">Configuration générale de la plateforme</div>
+          </div>
+          <div style="display:grid;gap:1rem;max-width:700px;">
+            <div class="tbl-card">
+              <div class="tbl-head"><div class="tbl-head-title">⚙️ Général</div></div>
+              <div style="padding:1.2rem;display:grid;gap:.8rem;">
+                <div style="display:grid;grid-template-columns:180px 1fr;gap:.8rem;align-items:center;"><label style="font-size:.78rem;font-weight:700;color:var(--muted)">Nom plateforme</label><input style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.6rem 1rem;border-radius:7px;font-family:'Syne',sans-serif;font-size:.85rem;" value="Speedway Express"></div>
+                <div style="display:grid;grid-template-columns:180px 1fr;gap:.8rem;align-items:center;"><label style="font-size:.78rem;font-weight:700;color:var(--muted)">Email contact</label><input style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.6rem 1rem;border-radius:7px;font-family:'Syne',sans-serif;font-size:.85rem;" value="admin@speedwayexpress.com"></div>
+                <div style="display:grid;grid-template-columns:180px 1fr;gap:.8rem;align-items:center;"><label style="font-size:.78rem;font-weight:700;color:var(--muted)">Devise</label><select style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.6rem 1rem;border-radius:7px;font-family:'Syne',sans-serif;font-size:.85rem;"><option>XOF (Franc CFA)</option><option>EUR</option><option>USD</option></select></div>
+                <button class="top-btn primary" style="width:fit-content" onclick="toast('✅ Paramètres sauvegardés')">Sauvegarder</button>
+              </div>
+            </div>
+            <div class="tbl-card">
+              <div class="tbl-head"><div class="tbl-head-title">🔐 Sécurité</div></div>
+              <div style="padding:1.2rem;display:grid;gap:.8rem;">
+                <div style="display:grid;grid-template-columns:180px 1fr;gap:.8rem;align-items:center;"><label style="font-size:.78rem;font-weight:700;color:var(--muted)">Nouveau mot de passe</label><input type="password" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.6rem 1rem;border-radius:7px;font-family:'Syne',sans-serif;font-size:.85rem;" placeholder="••••••••"></div>
+                <button class="top-btn primary" style="width:fit-content" onclick="toast('🔐 Mot de passe modifié avec succès')">Changer le mot de passe</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+    </div><!-- /main -->
+  </div><!-- /admin-wrap -->
+</div><!-- /admin-app -->
+
+<div class="toast" id="toast-el"></div>
+
+<script>
+function doLogin() {
+  const u = document.getElementById('l-user').value.trim();
+  const p = document.getElementById('l-pass').value.trim();
+  const err = document.getElementById('login-err');
+  if (u === 'admin' && p === 'admin123') {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-app').style.display = 'block';
+    toast('✅ Connexion réussie ! Bienvenue Super Admin');
+  } else {
+    err.style.display = 'block';
+    setTimeout(() => err.style.display = 'none', 3000);
+  }
+}
+
+function doLogout() {
+  document.getElementById('admin-app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('l-pass').value = '';
+  toast('👋 Déconnexion réussie');
+  setTimeout(() => document.getElementById('login-screen').style.display = 'flex', 100);
+}
+
+const titles = {
+  overview:'VUE D\'ENSEMBLE', transactions:'TRANSACTIONS', carriers:'TRANSPORTEURS',
+  clients:'CLIENTS', orders:'COMMANDES', commissions:'COMMISSIONS',
+  ads:'ANNONCES PUBLICITAIRES', allforward:'API ALL-FORWARD', reports:'RAPPORTS', settings:'PARAMÈTRES'
+};
+
+function showPanel(name, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  const panel = document.getElementById('panel-' + name);
+  if (panel) panel.classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('topbar-title').textContent = titles[name] || name.toUpperCase();
+}
+
+function setCT(el) {
+  document.querySelectorAll('.ct').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  toast('📈 Données mises à jour : ' + el.textContent);
+}
+
+function approveCarrier(btn, name) {
+  const row = btn.closest('tr');
+  row.querySelector('td:nth-child(7)').innerHTML = '<span class="sdot g"><span class="sd"></span>Actif</span>';
+  row.querySelector('.action-btns').innerHTML = '<button class="abtn" onclick="toast(\'📋 Fiche affichée\')">Voir</button><button class="abtn warn">Suspendre</button>';
+  toast('✅ ' + name + ' validé et activé sur la plateforme !');
+}
+
+function filterTable(input, tbodyId) {
+  const q = input.value.toLowerCase();
+  document.querySelectorAll('#' + tbodyId + ' tr').forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast-el');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
